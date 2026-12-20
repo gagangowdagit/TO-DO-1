@@ -36,7 +36,7 @@ function TodoForm({
     try {
       const todo = {
         ...(isEditing ? { id: initialTodo.id } : {}),
-        sectionId: todoSectionId,
+        sectionId: isEditing ? todoSectionId : sectionId,
         subject: subject.trim(),
         description: description.trim(),
         status,
