@@ -13,9 +13,10 @@ The app has two main views: **ToDo** and **Analytics**. The ToDo workspace group
 ## ✨ Features
 
 * 🗂️ Create and switch between todo sections
-* ✅ Add and delete todos with a subject, description, and status
+* ✅ Add, edit, and delete todos with a subject, description, status, and section
 * 📎 Attach and download local files
-* 📊 Review overall and per-section progress in Analytics
+* 📊 Review overall and per-section counts for Pending, In progress, Hold, and Completed in Analytics
+* 🌗 Switch between light and dark themes (preference is remembered)
 * 💾 Persist every change to a local CSV file and load it on startup
 * 🌐 REST API with no database dependency
 

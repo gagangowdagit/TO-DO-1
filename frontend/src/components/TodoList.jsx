@@ -16,6 +16,7 @@ function TodoList({
 }) {
   const [sectionName, setSectionName] = useState("");
   const [isAddingSection, setIsAddingSection] = useState(false);
+  const [editingTodoId, setEditingTodoId] = useState(null);
   const selectedSection = sections.find(
     (section) => section.id === selectedSectionId,
   );
@@ -35,6 +36,12 @@ function TodoList({
     } finally {
       setIsAddingSection(false);
     }
+  };
+
+  const handleSaveTodo = async (todo, file, removeAttachment) => {
+    const saved = await onUpdateTodo(todo.id, todo, file, removeAttachment);
+    if (saved) setEditingTodoId(null);
+    return saved;
   };
 
   return (
@@ -119,12 +126,26 @@ function TodoList({
             {sectionTodos.length ? (
               <div className="todo-grid">
                 {sectionTodos.map((todo) => (
-                  <TodoItem
-                    key={todo.id}
-                    todo={todo}
-                    onDelete={onDeleteTodo}
-                    onStatusChange={onUpdateTodo}
-                  />
+                  editingTodoId === todo.id ? (
+                    <article className="todo-card edit-todo-card" key={todo.id}>
+                      <TodoForm
+                        key={`edit-${todo.id}`}
+                        sectionId={todo.sectionId}
+                        sections={sections}
+                        initialTodo={todo}
+                        onSave={handleSaveTodo}
+                        onCancel={() => setEditingTodoId(null)}
+                      />
+                    </article>
+                  ) : (
+                    <TodoItem
+                      key={todo.id}
+                      todo={todo}
+                      onDelete={onDeleteTodo}
+                      onEdit={setEditingTodoId}
+                      onStatusChange={onUpdateTodo}
+                    />
+                  )
                 ))}
               </div>
             ) : (

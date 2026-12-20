@@ -14,7 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class TodoService {
 
-    private static final List<String> STATUSES = List.of("pending", "in-progress", "completed");
+    private static final List<String> STATUSES = List.of("pending", "in-progress", "on-hold", "completed");
 
     private final CsvWorkspaceRepository repository;
     private final LocalAttachmentStorage attachmentStorage;

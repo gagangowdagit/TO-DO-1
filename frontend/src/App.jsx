@@ -12,12 +12,20 @@ import {
 import "./App.css";
 
 function App() {
+  const [theme, setTheme] = useState(() =>
+    window.localStorage.getItem("daybook-theme") === "dark" ? "dark" : "light",
+  );
   const [activeView, setActiveView] = useState("todo");
   const [sections, setSections] = useState([]);
   const [todos, setTodos] = useState([]);
   const [selectedSectionId, setSelectedSectionId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    window.localStorage.setItem("daybook-theme", theme);
+  }, [theme]);
 
   useEffect(() => {
     let active = true;
@@ -71,18 +79,25 @@ function App() {
     }
   };
 
-  const handleUpdateTodo = async (currentTodo, updatedTodo) => {
+  const handleUpdateTodo = async (
+    id,
+    updatedTodo,
+    file,
+    removeAttachment = false,
+  ) => {
     setError("");
     try {
-      const response = await updateTodo(currentTodo.id, updatedTodo);
+      const response = await updateTodo(id, updatedTodo, file, removeAttachment);
       setTodos((currentTodos) =>
         currentTodos.map((todo) =>
-          todo.id === currentTodo.id ? response.data : todo,
+          todo.id === id ? response.data : todo,
         ),
       );
+      return true;
     } catch (requestError) {
       console.error("Failed to update todo", requestError);
       setError("Could not update the todo. Please try again.");
+      return false;
     }
   };
 
@@ -98,7 +113,7 @@ function App() {
   };
 
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-theme={theme}>
       <header className="topbar">
         <a className="brand" href="/" aria-label="Daybook home">
           <span className="brand-mark">D</span>
@@ -124,6 +139,25 @@ function App() {
           <span className="storage-dot" />
           Saved locally
         </span>
+        <button
+          className="theme-toggle"
+          type="button"
+          aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
+          aria-pressed={theme === "dark"}
+          onClick={() =>
+            setTheme((currentTheme) => currentTheme === "dark" ? "light" : "dark")
+          }
+        >
+          <span className="theme-icon" aria-hidden="true">
+            {theme === "dark" ? "☾" : "☀"}
+          </span>
+          <span className="theme-toggle-track" aria-hidden="true">
+            <span className="theme-toggle-thumb" />
+          </span>
+          <span className="theme-name">
+            {theme === "dark" ? "Dark" : "Light"}
+          </span>
+        </button>
       </header>
 
       <main>

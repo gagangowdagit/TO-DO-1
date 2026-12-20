@@ -1,12 +1,14 @@
 const STATUS_LABELS = {
   pending: "Pending",
   "in-progress": "In progress",
+  "on-hold": "Hold",
   completed: "Completed",
 };
 
 function Analytics({ sections, todos, loading, error }) {
   const completed = todos.filter((todo) => todo.status === "completed").length;
   const inProgress = todos.filter((todo) => todo.status === "in-progress").length;
+  const onHold = todos.filter((todo) => todo.status === "on-hold").length;
   const pending = todos.filter((todo) => todo.status === "pending").length;
   const completionRate = todos.length
     ? Math.round((completed / todos.length) * 100)
@@ -42,6 +44,11 @@ function Analytics({ sections, todos, loading, error }) {
               <span className="metric-label">In progress</span>
               <strong>{inProgress}</strong>
               <span className="metric-footnote">Currently underway</span>
+            </article>
+            <article className="metric-card metric-hold">
+              <span className="metric-label">On hold</span>
+              <strong>{onHold}</strong>
+              <span className="metric-footnote">Paused for now</span>
             </article>
             <article className="metric-card metric-pending">
               <span className="metric-label">Pending</span>

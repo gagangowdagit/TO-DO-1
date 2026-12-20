@@ -3,24 +3,35 @@ import { getAttachmentUrl } from "../services/TodoService";
 const STATUS_LABELS = {
   pending: "Pending",
   "in-progress": "In progress",
+  "on-hold": "Hold",
   completed: "Completed",
 };
 
-function TodoItem({ todo, onDelete, onStatusChange }) {
+function TodoItem({ todo, onDelete, onEdit, onStatusChange }) {
   return (
     <article className={`todo-card status-border-${todo.status}`}>
       <div className="todo-card-header">
         <span className={`status-pill status-${todo.status}`}>
           {STATUS_LABELS[todo.status] ?? todo.status}
         </span>
-        <button
-          className="icon-button delete-button"
-          type="button"
-          aria-label={`Delete ${todo.subject}`}
-          onClick={() => onDelete(todo.id)}
-        >
-          Delete
-        </button>
+        <div className="todo-card-actions">
+          <button
+            className="icon-button"
+            type="button"
+            aria-label={`Edit ${todo.subject}`}
+            onClick={() => onEdit(todo.id)}
+          >
+            Edit
+          </button>
+          <button
+            className="icon-button delete-button"
+            type="button"
+            aria-label={`Delete ${todo.subject}`}
+            onClick={() => onDelete(todo.id)}
+          >
+            Delete
+          </button>
+        </div>
       </div>
 
       <h3 className="todo-subject">{todo.subject}</h3>
@@ -44,7 +55,7 @@ function TodoItem({ todo, onDelete, onStatusChange }) {
           aria-label={`Status for ${todo.subject}`}
           value={todo.status}
           onChange={(event) =>
-            onStatusChange(todo, { ...todo, status: event.target.value })
+            onStatusChange(todo.id, { ...todo, status: event.target.value })
           }
         >
           {Object.entries(STATUS_LABELS).map(([value, label]) => (
