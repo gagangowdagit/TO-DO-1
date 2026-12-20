@@ -1,28 +1,60 @@
-function TodoItem({ todo, onDelete, onToggle }) {
+import { getAttachmentUrl } from "../services/TodoService";
+
+const STATUS_LABELS = {
+  pending: "Pending",
+  "in-progress": "In progress",
+  completed: "Completed",
+};
+
+function TodoItem({ todo, onDelete, onStatusChange }) {
   return (
-    <div className={`todo-item ${todo.completed ? "completed" : ""}`}>
-      <div className="todo-main">
-        <h3 className={`todo-title ${todo.completed ? "completed" : ""}`}>
-          {todo.title}
-        </h3>
-
-        {todo.description && <p className="todo-description">{todo.description}</p>}
-
-        <span className={`todo-status ${todo.completed ? "completed" : ""}`}>
-          {todo.completed ? "Completed" : "Pending"}
+    <article className={`todo-card status-border-${todo.status}`}>
+      <div className="todo-card-header">
+        <span className={`status-pill status-${todo.status}`}>
+          {STATUS_LABELS[todo.status] ?? todo.status}
         </span>
-      </div>
-
-      <div className="todo-actions">
-        <button className="action-btn toggle" onClick={() => onToggle(todo)}>
-          Mark {todo.completed ? "Pending" : "Completed"}
-        </button>
-
-        <button className="action-btn delete" onClick={() => onDelete(todo.id)}>
+        <button
+          className="icon-button delete-button"
+          type="button"
+          aria-label={`Delete ${todo.subject}`}
+          onClick={() => onDelete(todo.id)}
+        >
           Delete
         </button>
       </div>
-    </div>
+
+      <h3 className="todo-subject">{todo.subject}</h3>
+      {todo.description && <p className="todo-description">{todo.description}</p>}
+
+      {todo.localFileName && (
+        <a
+          className="attachment-link"
+          href={getAttachmentUrl(todo.attachmentId)}
+          download={todo.localFileName}
+        >
+          <span aria-hidden="true">↗</span>
+          {todo.localFileName}
+        </a>
+      )}
+
+      <label className="status-control">
+        <span>Update status</span>
+        <select
+          className="status-select"
+          aria-label={`Status for ${todo.subject}`}
+          value={todo.status}
+          onChange={(event) =>
+            onStatusChange(todo, { ...todo, status: event.target.value })
+          }
+        >
+          {Object.entries(STATUS_LABELS).map(([value, label]) => (
+            <option key={value} value={value}>
+              {label}
+            </option>
+          ))}
+        </select>
+      </label>
+    </article>
   );
 }
 

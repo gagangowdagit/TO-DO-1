@@ -1,13 +1,34 @@
 import axios from "axios";
 
-const API_URL = "http://localhost:8080/api/todos";
+const API_URL = "http://localhost:8080/api";
 
-export const getAllTodos = () => axios.get(API_URL);
+const todoFormData = (todo, file, removeAttachment = false) => {
+  const formData = new FormData();
+  formData.append(
+    "todo",
+    new Blob([JSON.stringify(todo)], { type: "application/json" }),
+  );
+  if (file) formData.append("file", file);
+  if (removeAttachment) formData.append("removeAttachment", "true");
+  return formData;
+};
 
-export const createTodo = (todo) => axios.post(API_URL, todo);
+export const getAllSections = () => axios.get(`${API_URL}/sections`);
 
-export const updateTodo = (id, todo) =>
-  axios.put(`${API_URL}/${id}`, todo);
+export const createSection = (name) =>
+  axios.post(`${API_URL}/sections`, { name });
 
-export const deleteTodo = (id) =>
-  axios.delete(`${API_URL}/${id}`);
+export const getAllTodos = () => axios.get(`${API_URL}/todos`);
+
+export const createTodo = (todo, file) =>
+  axios.post(`${API_URL}/todos`, todoFormData(todo, file));
+
+export const updateTodo = (id, todo, file, removeAttachment = false) =>
+  axios.put(
+    `${API_URL}/todos/${id}`,
+    todoFormData(todo, file, removeAttachment),
+  );
+
+export const deleteTodo = (id) => axios.delete(`${API_URL}/todos/${id}`);
+
+export const getAttachmentUrl = (id) => `${API_URL}/files/${id}`;

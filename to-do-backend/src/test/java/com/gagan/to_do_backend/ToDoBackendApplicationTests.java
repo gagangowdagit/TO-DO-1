@@ -3,7 +3,10 @@ package com.gagan.to_do_backend;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
 
-@SpringBootTest
+@SpringBootTest(properties = {
+	"todo.csv-path=target/test-data.csv",
+	"todo.attachments-path=target/test-attachments"
+})
 class ToDoBackendApplicationTests {
 
 	@Test

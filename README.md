@@ -1,24 +1,23 @@
 # 📝 Todo Application
 
-A full-stack **Todo Management Application** built using **React, Spring Boot, and MongoDB**. This project demonstrates CRUD operations, REST API development, frontend-backend integration, and database connectivity in a modern web application.
+A personal todo workspace built with **React and Spring Boot**. Organize tasks into custom sections, attach local files, track progress, and review activity in Analytics.
 
 ---
 
 ## 📌 Project Overview
 
-This application allows users to manage their daily tasks efficiently. Users can create, view, update, and delete todos through a clean web interface. The frontend communicates with the backend using REST APIs, while MongoDB stores all todo data.
+The app has two main views: **ToDo** and **Analytics**. The ToDo workspace groups tasks into sections such as Personal, Professional, and Trading. Each task has a subject, description, status, and optional local file attachment.
 
 ---
 
 ## ✨ Features
 
-* ✅ Add a new todo
-* 📋 View all todos
-* ✏️ Update todo status (Pending ↔ Completed)
-* 🗑️ Delete todos
-* 🔄 Real-time synchronization between frontend and backend
-* 💾 Persistent storage using MongoDB
-* 🌐 RESTful API architecture
+* 🗂️ Create and switch between todo sections
+* ✅ Add and delete todos with a subject, description, and status
+* 📎 Attach and download local files
+* 📊 Review overall and per-section progress in Analytics
+* 💾 Persist every change to a local CSV file and load it on startup
+* 🌐 REST API with no database dependency
 
 ---
 
@@ -36,18 +35,17 @@ This application allows users to manage their daily tasks efficiently. Users can
 
 * Spring Boot
 * Java
-* Spring Data MongoDB
 * Maven
 
-### Database
+### Local storage
 
-* MongoDB
+* CSV file at `to-do-backend/data/todos.csv`
+* Attachments in `to-do-backend/data/attachments/`
 
 ### Tools Used
 
 * Visual Studio Code
 * Postman
-* MongoDB Compass
 * Git
 * GitHub
 
@@ -66,10 +64,7 @@ This application allows users to manage their daily tasks efficiently. Users can
                   ▼
       Spring Boot REST APIs
                   │
-       Spring Data MongoDB
-                  │
-                  ▼
-             MongoDB Database
+           CSV + local files
 ```
 
 ---
@@ -106,21 +101,27 @@ Todo-App/
 
 | Method | Endpoint          | Description       |
 | ------ | ----------------- | ----------------- |
+| GET    | `/api/sections`   | Fetch sections    |
+| POST   | `/api/sections`   | Add a section     |
 | GET    | `/api/todos`      | Fetch all todos   |
-| POST   | `/api/todos`      | Create a new todo |
+| POST   | `/api/todos`      | Create a todo (multipart form) |
 | PUT    | `/api/todos/{id}` | Update a todo     |
 | DELETE | `/api/todos/{id}` | Delete a todo     |
+| GET    | `/api/files/{id}` | Download an attachment |
 
 ---
 
-## 🗄️ MongoDB Document
+## 📄 Todo API response
 
 ```json
 {
-  "_id": "687abc123456",
-  "title": "Learn Spring Boot",
+  "id": "generated-uuid",
+  "sectionId": "personal",
+  "subject": "Learn Spring Boot",
   "description": "Build Todo REST APIs",
-  "completed": false
+  "status": "in-progress",
+  "attachmentId": null,
+  "localFileName": null
 }
 ```
 
@@ -131,7 +132,7 @@ Todo-App/
 ### Clone the repository
 
 ```bash
-git clone https://github.com/your-username/Todo-App-React-SpringBoot-MongoDB.git
+git clone https://github.com/gagangowdagit/TO-DO-1.git
 ```
 
 ### Backend
@@ -153,6 +154,8 @@ The application will be available at:
 
 * Frontend: `http://localhost:5173`
 * Backend: `http://localhost:8080`
+
+The backend creates the CSV and attachments directory automatically. It saves changes as they happen, so closing the app does not depend on a final shutdown save. Keep the `to-do-backend/data/` folder to preserve your todos and attachments; it is excluded from Git.
 
 ---
 
@@ -179,13 +182,11 @@ The application will be available at:
 * CRUD Operations
 * Exception Handling Basics
 
-### MongoDB
+### Backend storage
 
-* NoSQL Database Concepts
-* Collections and Documents
-* CRUD Operations
-* MongoDB Compass
-* Spring Data MongoDB Integration
+* CSV-backed storage without a database
+* Local file attachments
+* Startup loading and save-on-change persistence
 
 ### Git & GitHub
 
@@ -206,7 +207,7 @@ The application will be available at:
 * 🔐 User Authentication (JWT)
 * 🌙 Dark Mode
 * 📱 Responsive Design
-* ☁️ Cloud Deployment (Vercel + Render + MongoDB Atlas)
+* ☁️ Cloud Deployment (Vercel + Render)
 
 ---
 
@@ -244,6 +245,6 @@ Interested in:
 
 ## ⭐ Acknowledgements
 
-This project was developed to strengthen my understanding of full-stack web development by integrating a React frontend, a Spring Boot backend, and MongoDB into a complete CRUD application.
+This project was developed to strengthen my understanding of full-stack web development by integrating a React frontend and a Spring Boot backend into a complete CRUD application.
 
 If you found this project useful, feel free to ⭐ star the repository.
