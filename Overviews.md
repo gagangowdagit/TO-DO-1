@@ -4,12 +4,15 @@ This document is the architecture and implementation handoff for Daybook. It is 
 
 ## What the application does
 
-Daybook is a single-user personal todo application with two root views:
+Daybook is a single-user personal workspace with three root views:
 
 - **ToDo**: create, switch between, rename, and delete empty sections, then add, edit, update, and delete todos in each section.
+- **Links**: save web links into the same sections as todos, with Copy, Open, Edit, and Delete actions.
 - **Analytics**: show overall totals and per-section counts for each status, plus the completion rate.
 
-The initial sections are Personal, Professional, and Trading. Users can add more sections. A todo has a subject, description, section, status, and an optional local file attachment. Attachments can be downloaded, replaced, or removed while editing a todo.
+The initial sections are Personal, Professional, and Trading. Users can add more sections. Sections are shared between ToDo and Links; renaming a section keeps both task and link associations. A section cannot be deleted while it contains todos or saved links.
+
+A todo has a subject, description, section, status, and an optional local file attachment. An important link has a title, URL, and section. Link cards display the title and actions but do not render the URL as card text. Attachments can be downloaded, replaced, or removed while editing a todo.
 
 The interface supports light and dark themes. The selected theme is kept in browser `localStorage` under `daybook-theme`.
 
@@ -22,6 +25,7 @@ This is a local, single-user application. It has no login, user accounts, cloud 
 | Frontend | React, JavaScript, Vite, Axios |
 | Backend | Java 21, Spring Boot 3.5, Maven |
 | Todo and section persistence | Local CSV file |
+| Important link persistence | Separate local CSV file |
 | Attachment persistence | Local files on disk |
 
 Default development URLs:
@@ -38,6 +42,7 @@ Browser
   └─ React application
        ├─ App.jsx: shared workspace state, root navigation, theme
        ├─ TodoList.jsx / TodoForm.jsx / TodoItem.jsx
+       ├─ ImportantLinks.jsx
        ├─ Analytics.jsx
        └─ TodoService.js: Axios requests
               │ HTTP / JSON / multipart form data
@@ -48,6 +53,8 @@ Browser
        TodoService
           ├─ CsvWorkspaceRepository
           │    └─ to-do-backend/data/todos.csv
+          ├─ CsvLinkRepository
+          │    └─ to-do-backend/data/links.csv
           └─ LocalAttachmentStorage
                └─ to-do-backend/data/attachments/
 ```
@@ -65,6 +72,7 @@ There is no database layer. The CSV repository loads the workspace when the back
 | `frontend/src/components/TodoList.jsx` | Renders section navigation, section creation, the right-click rename/delete menu, the add form, and the selected section's todo cards. |
 | `frontend/src/components/TodoForm.jsx` | Shared create/edit form for subject, description, section, status, and optional attachment. |
 | `frontend/src/components/TodoItem.jsx` | Renders a todo card, its attachment download link, edit/delete actions, and status selector. |
+| `frontend/src/components/ImportantLinks.jsx` | Renders shared section navigation, saved-link cards, Copy/Open actions, and add/edit/delete forms. |
 | `frontend/src/components/Analytics.jsx` | Derives global and per-section analytics from the shared todo/section state; it does not call a separate analytics API. |
 | `frontend/src/App.css`, `frontend/src/index.css` | Layout, responsive styling, and light/dark theme styles. |
 
@@ -78,8 +86,11 @@ All backend classes are under `to-do-backend/src/main/java/com/gagan/to_do_backe
 | --- | --- |
 | `ToDoBackendApplication.java` | Spring Boot entry point. |
 | `controller/TodoController.java` | HTTP routes for sections, todos, and file downloads. |
+| `controller/ImportantLinkController.java` | HTTP routes for important links. |
 | `service/TodoService.java` | Validates section names and todo fields/statuses; coordinates persistence and attachment operations. |
 | `repository/CsvWorkspaceRepository.java` | Loads and saves sections/todos in CSV. Writes through a temporary file and atomic move where supported. |
+| `service/ImportantLinkService.java` | Validates link titles, HTTP(S) URLs, and shared section IDs. |
+| `repository/CsvLinkRepository.java` | Loads and saves important links in their own CSV file. |
 | `service/LocalAttachmentStorage.java` | Saves, loads, and deletes attachment bytes by generated ID. |
 | `model/Section.java`, `model/Todo.java` | Section and todo API/data models. |
 | `resources/application.properties` | CSV/attachment paths, upload limits, and Spring application configuration. |
@@ -158,6 +169,12 @@ Delete is enabled only when the section has no todos. The UI asks for confirmati
 
 The todo stores the original filename and a generated attachment ID. The browser requests `GET /api/files/{id}`; the controller streams the corresponding local file and sets a download filename.
 
+### Save and use an important link
+
+The Links view uses the same section list loaded for ToDo. It sends `GET /api/links` on startup, then creates or updates links with JSON requests containing `sectionId`, `title`, and an HTTP(S) `url`. `ImportantLinkService` validates the URL and checks that its section exists. `CsvLinkRepository` persists link changes to `links.csv`. Copy writes the saved URL to the browser clipboard; Open opens it in a new tab; neither action displays the URL in the link card.
+
+Section deletion is blocked when either the todo CSV or links CSV contains an item for that section.
+
 ## HTTP API
 
 Base URL: `http://localhost:8080/api`
@@ -167,7 +184,11 @@ Base URL: `http://localhost:8080/api`
 | `GET` | `/sections` | Returns an array of sections. |
 | `POST` | `/sections` | JSON body: `{"name":"Research"}`. Returns the new section. |
 | `PUT` | `/sections/{id}` | JSON body: `{"name":"Renamed section"}`. Renames a section, preserving its ID and todos. |
-| `DELETE` | `/sections/{id}` | Deletes an empty section. Returns HTTP 409 while the section has todos. |
+| `DELETE` | `/sections/{id}` | Deletes an empty section. Returns HTTP 409 while the section has todos or links. |
+| `GET` | `/links` | Returns saved important links across sections. |
+| `POST` | `/links` | JSON body: `{"sectionId":"personal","title":"Project dashboard","url":"https://example.com"}`. Saves a link. |
+| `PUT` | `/links/{id}` | JSON body with `sectionId`, `title`, and `url`. Updates a link. |
+| `DELETE` | `/links/{id}` | Deletes a saved link. |
 | `GET` | `/todos` | Returns an array of todos across all sections. |
 | `POST` | `/todos` | `multipart/form-data`: required `todo` JSON part; optional `file` part. Returns the saved todo. |
 | `PUT` | `/todos/{id}` | `multipart/form-data`: required `todo` JSON part; optional `file` replacement and optional `removeAttachment=true`. Returns the saved todo. |
@@ -192,17 +213,19 @@ The frontend API functions and payload construction live in `frontend/src/servic
 Configured in `to-do-backend/src/main/resources/application.properties`:
 
 - CSV: `./data/todos.csv`
+- Important links CSV: `./data/links.csv`
 - Attachments: `./data/attachments/`
 - Maximum upload size: 10 MB per file
 
 When run from the documented backend directory, these resolve to:
 
 - `to-do-backend/data/todos.csv`
+- `to-do-backend/data/links.csv`
 - `to-do-backend/data/attachments/`
 
-CSV rows use a `recordType` column to distinguish `SECTION` and `TODO` records. The remaining columns store the section/todo IDs, names, descriptions, statuses, and attachment metadata. Fields with commas, quotes, or newlines are escaped.
+The todo CSV stores section and todo records. The separate links CSV stores link IDs, shared section IDs, titles, and URLs. Fields with commas, quotes, or newlines are escaped.
 
-The `to-do-backend/data/` directory is excluded from Git. **Do not delete or replace it when changing application code**: it contains the user's local todos and attachments. A backup of this folder is the way to move the workspace to another machine. The CSV contains attachment metadata; the actual file bytes are in the attachments directory.
+The `to-do-backend/data/` directory is excluded from Git. **Do not delete or replace it when changing application code**: it contains the user's local todos, links, and attachments. A backup of this folder is the way to move the workspace to another machine. The todo CSV contains attachment metadata; the actual file bytes are in the attachments directory.
 
 ## Run locally
 

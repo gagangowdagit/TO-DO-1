@@ -60,6 +60,7 @@
   background: transparent;
   cursor: pointer;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .root-nav button.active {
@@ -574,6 +575,162 @@
   font-size: 0.82rem;
 }
 
+.shared-section-note {
+  margin: 14px 0 0 10px;
+  color: #8a9189;
+  font-size: 0.73rem;
+  line-height: 1.5;
+}
+
+.link-add-panel {
+  max-width: 760px;
+}
+
+.link-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 14px;
+}
+
+.link-form .field:first-child:nth-last-child(4) {
+  grid-column: 1 / -1;
+}
+
+.link-form .form-actions {
+  grid-column: 1 / -1;
+}
+
+.important-links-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.important-link-card {
+  min-width: 0;
+  border: 1px solid #e6eae4;
+  border-radius: 14px;
+  padding: 17px;
+  background: #fff;
+  box-shadow: 0 7px 22px rgba(37, 53, 42, 0.035);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.important-link-card:hover {
+  transform: translateY(-2px);
+  border-color: #d3ded3;
+  box-shadow: 0 12px 28px rgba(37, 53, 42, 0.075);
+}
+
+.important-link-card-heading,
+.link-title-group,
+.link-management-actions {
+  display: flex;
+  align-items: center;
+}
+
+.important-link-card-heading {
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.link-title-group {
+  min-width: 0;
+  gap: 11px;
+}
+
+.link-mark {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 12px;
+  color: #3c7450;
+  background: #eaf3eb;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.link-title-group h3 {
+  margin: 0;
+  color: #29352c;
+  font-size: 0.98rem;
+  overflow-wrap: anywhere;
+}
+
+.link-title-group p {
+  margin: 4px 0 0;
+  color: #858e85;
+  font-size: 0.75rem;
+}
+
+.link-management-actions {
+  flex: 0 0 auto;
+  gap: 2px;
+}
+
+.link-primary-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+  border-top: 1px solid #eff1ed;
+  padding-top: 13px;
+}
+
+.link-action {
+  display: inline-flex;
+  min-width: 90px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid #e3e9e2;
+  border-radius: 8px;
+  padding: 8px 12px;
+  color: #516154;
+  background: #fff;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    transform 0.2s ease;
+}
+
+.link-action:hover {
+  transform: translateY(-1px);
+  border-color: #c7d7c8;
+  background: #f5f9f4;
+}
+
+.open-link-button {
+  border-color: #315d49;
+  color: #fff;
+  background: #315d49;
+}
+
+.open-link-button:hover {
+  border-color: #264b39;
+  color: #fff;
+  background: #264b39;
+}
+
+.copy-feedback {
+  margin: 9px 0 0;
+  color: #347249;
+  font-size: 0.76rem;
+}
+
+.copy-error {
+  color: #a64c43;
+}
+
+.link-edit-card {
+  grid-column: 1 / -1;
+}
+
 .todo-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -588,6 +745,10 @@
   padding: 17px;
   background: #fff;
   box-shadow: 0 7px 22px rgba(37, 53, 42, 0.035);
+}
+
+.status-border-pending {
+  border-left-color: #d86861;
 }
 
 .status-border-in-progress {
@@ -933,7 +1094,11 @@
   }
 
   .root-nav {
-    gap: 20px;
+    gap: 12px;
+  }
+
+  .root-nav button {
+    font-size: 0.84rem;
   }
 
   .workspace-layout {
@@ -968,7 +1133,9 @@
 
   .form-grid,
   .todo-grid,
-  .section-metrics-grid {
+  .section-metrics-grid,
+  .important-links-grid,
+  .link-form {
     grid-template-columns: 1fr;
   }
 
@@ -1073,6 +1240,61 @@
   box-shadow: 0 14px 36px rgba(0, 0, 0, 0.38);
 }
 
+.app-shell[data-theme="dark"] .shared-section-note,
+.app-shell[data-theme="dark"] .link-title-group p {
+  color: #9aa79c;
+}
+
+.app-shell[data-theme="dark"] .important-link-card {
+  border-color: #2e3931;
+  background: #1d261f;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.13);
+}
+
+.app-shell[data-theme="dark"] .important-link-card:hover {
+  border-color: #47574a;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.24);
+}
+
+.app-shell[data-theme="dark"] .link-title-group h3 {
+  color: #e2eae3;
+}
+
+.app-shell[data-theme="dark"] .link-mark {
+  color: #a9d8b2;
+  background: #2d4432;
+}
+
+.app-shell[data-theme="dark"] .link-primary-actions {
+  border-color: #303c33;
+}
+
+.app-shell[data-theme="dark"] .link-action {
+  border-color: #3b493e;
+  color: #c4cec5;
+  background: #202a23;
+}
+
+.app-shell[data-theme="dark"] .link-action:hover {
+  border-color: #526a58;
+  background: #29372c;
+}
+
+.app-shell[data-theme="dark"] .open-link-button,
+.app-shell[data-theme="dark"] .open-link-button:hover {
+  border-color: #527d5a;
+  color: #f1f7f1;
+  background: #41684a;
+}
+
+.app-shell[data-theme="dark"] .copy-feedback {
+  color: #a9d8b2;
+}
+
+.app-shell[data-theme="dark"] .copy-error {
+  color: #f0a29b;
+}
+
 .app-shell[data-theme="dark"] .section-context-menu button {
   color: #d3ddd4;
 }
@@ -1136,6 +1358,10 @@
 
 .app-shell[data-theme="dark"] .todo-card.status-border-in-progress {
   border-left-color: #d29b4d;
+}
+
+.app-shell[data-theme="dark"] .todo-card.status-border-pending {
+  border-left-color: #e27d75;
 }
 
 .app-shell[data-theme="dark"] .todo-card.status-border-on-hold {

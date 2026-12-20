@@ -1,12 +1,12 @@
 # 📝 Todo Application
 
-A personal todo workspace built with **React and Spring Boot**. Organize tasks into custom sections, attach local files, track progress, and review activity in Analytics.
+A personal workspace built with **React and Spring Boot**. Organize tasks and important links into shared sections, attach local files, track progress, and review activity in Analytics.
 
 ---
 
 ## 📌 Project Overview
 
-The app has two main views: **ToDo** and **Analytics**. The ToDo workspace groups tasks into sections such as Personal, Professional, and Trading. Each task has a subject, description, status, and optional local file attachment.
+The app has three main views: **ToDo**, **Links**, and **Analytics**. ToDo tasks and saved links use the same sections such as Personal, Professional, and Trading. Each task has a subject, description, status, and optional local file attachment. Link cards show a title with Copy, Open, Edit, and Delete actions without displaying the URL.
 
 ---
 
@@ -15,6 +15,7 @@ The app has two main views: **ToDo** and **Analytics**. The ToDo workspace group
 * 🗂️ Create, switch between, rename, and delete empty todo sections (right-click a section)
 * ✅ Add, edit, and delete todos with a subject, description, status, and section
 * 📎 Attach and download local files
+* 🔗 Save, categorize, copy, open, edit, and delete important links
 * 📊 Review overall and per-section counts for Pending, In progress, Hold, and Completed in Analytics
 * 🌗 Switch between light and dark themes (preference is remembered)
 * 💾 Persist every change to a local CSV file and load it on startup
@@ -41,6 +42,7 @@ The app has two main views: **ToDo** and **Analytics**. The ToDo workspace group
 ### Local storage
 
 * CSV file at `to-do-backend/data/todos.csv`
+* CSV file at `to-do-backend/data/links.csv`
 * Attachments in `to-do-backend/data/attachments/`
 
 ### Tools Used
@@ -106,6 +108,10 @@ Todo-App/
 | POST   | `/api/sections`   | Add a section     |
 | PUT    | `/api/sections/{id}` | Rename a section |
 | DELETE | `/api/sections/{id}` | Delete an empty section |
+| GET    | `/api/links` | Fetch saved links |
+| POST   | `/api/links` | Save a link |
+| PUT    | `/api/links/{id}` | Edit a link |
+| DELETE | `/api/links/{id}` | Delete a link |
 | GET    | `/api/todos`      | Fetch all todos   |
 | POST   | `/api/todos`      | Create a todo (multipart form) |
 | PUT    | `/api/todos/{id}` | Update a todo     |
@@ -162,7 +168,7 @@ The application will be available at:
 * Frontend: `http://localhost:5173`
 * Backend: `http://localhost:8080`
 
-The backend creates the CSV and attachments directory automatically. It saves changes as they happen, so closing the app does not depend on a final shutdown save. Keep the `to-do-backend/data/` folder to preserve your todos and attachments; it is excluded from Git.
+The backend creates the CSV files and attachments directory automatically. It saves changes as they happen, so closing the app does not depend on a final shutdown save. Keep the `to-do-backend/data/` folder to preserve your todos, links, and attachments; it is excluded from Git.
 
 ---
 

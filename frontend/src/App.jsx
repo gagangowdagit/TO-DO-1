@@ -1,14 +1,19 @@
 import { useEffect, useState } from "react";
 import Analytics from "./components/Analytics";
+import ImportantLinks from "./components/ImportantLinks";
 import TodoList from "./components/TodoList";
 import {
+  createLink,
   createSection,
   createTodo,
+  deleteLink,
   deleteTodo,
+  getAllLinks,
   getAllSections,
   getAllTodos,
   deleteSection,
   renameSection,
+  updateLink,
   updateTodo,
 } from "./services/TodoService";
 import "./App.css";
@@ -20,6 +25,7 @@ function App() {
   const [activeView, setActiveView] = useState("todo");
   const [sections, setSections] = useState([]);
   const [todos, setTodos] = useState([]);
+  const [links, setLinks] = useState([]);
   const [selectedSectionId, setSelectedSectionId] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -31,12 +37,13 @@ function App() {
 
   useEffect(() => {
     let active = true;
-    Promise.all([getAllSections(), getAllTodos()])
-      .then(([sectionsResponse, todosResponse]) => {
+    Promise.all([getAllSections(), getAllTodos(), getAllLinks()])
+      .then(([sectionsResponse, todosResponse, linksResponse]) => {
         if (!active) return;
         const loadedSections = sectionsResponse.data;
         setSections(loadedSections);
         setTodos(todosResponse.data);
+        setLinks(linksResponse.data);
         setSelectedSectionId(loadedSections[0]?.id ?? "");
       })
       .catch((requestError) => {
@@ -103,7 +110,7 @@ function App() {
       console.error("Failed to delete section", requestError);
       setError(
         requestError.response?.status === 409
-          ? "This section still has todos. Move or delete them before deleting the section."
+          ? "This section still has todos or links. Move or delete them before deleting the section."
           : "Could not delete the section. Please try again.",
       );
       return false;
@@ -119,6 +126,55 @@ function App() {
     } catch (requestError) {
       console.error("Failed to add todo", requestError);
       setError("Could not save the todo. Check that the backend is running and try again.");
+      return false;
+    }
+  };
+
+  const handleAddLink = async (link) => {
+    setError("");
+    try {
+      const response = await createLink(link);
+      setLinks((currentLinks) => [...currentLinks, response.data]);
+      return true;
+    } catch (requestError) {
+      console.error("Failed to add important link", requestError);
+      setError(
+        requestError.response?.status === 400
+          ? "Enter a valid http or https link and choose an existing section."
+          : "Could not save the link. Check that the backend is running and try again.",
+      );
+      return false;
+    }
+  };
+
+  const handleUpdateLink = async (id, link) => {
+    setError("");
+    try {
+      const response = await updateLink(id, link);
+      setLinks((currentLinks) =>
+        currentLinks.map((item) => item.id === id ? response.data : item),
+      );
+      return true;
+    } catch (requestError) {
+      console.error("Failed to update important link", requestError);
+      setError(
+        requestError.response?.status === 400
+          ? "Enter a valid http or https link and choose an existing section."
+          : "Could not update the link. Please try again.",
+      );
+      return false;
+    }
+  };
+
+  const handleDeleteLink = async (id) => {
+    setError("");
+    try {
+      await deleteLink(id);
+      setLinks((currentLinks) => currentLinks.filter((link) => link.id !== id));
+      return true;
+    } catch (requestError) {
+      console.error("Failed to delete important link", requestError);
+      setError("Could not delete the link. Please try again.");
       return false;
     }
   };
@@ -172,6 +228,13 @@ function App() {
             ToDo
           </button>
           <button
+            className={activeView === "links" ? "active" : ""}
+            type="button"
+            onClick={() => setActiveView("links")}
+          >
+            Links
+          </button>
+          <button
             className={activeView === "analytics" ? "active" : ""}
             type="button"
             onClick={() => setActiveView("analytics")}
@@ -209,6 +272,7 @@ function App() {
           <TodoList
             sections={sections}
             todos={todos}
+            links={links}
             selectedSectionId={selectedSectionId}
             onSelectSection={setSelectedSectionId}
             onAddSection={handleAddSection}
@@ -217,6 +281,22 @@ function App() {
             onAddTodo={handleAddTodo}
             onDeleteTodo={handleDeleteTodo}
             onUpdateTodo={handleUpdateTodo}
+            error={error}
+            loading={loading}
+          />
+        ) : activeView === "links" ? (
+          <ImportantLinks
+            sections={sections}
+            links={links}
+            todos={todos}
+            selectedSectionId={selectedSectionId}
+            onSelectSection={setSelectedSectionId}
+            onAddSection={handleAddSection}
+            onRenameSection={handleRenameSection}
+            onDeleteSection={handleDeleteSection}
+            onAddLink={handleAddLink}
+            onUpdateLink={handleUpdateLink}
+            onDeleteLink={handleDeleteLink}
             error={error}
             loading={loading}
           />

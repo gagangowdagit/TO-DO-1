@@ -23,6 +23,14 @@ export const renameSection = (id, name) =>
 
 export const deleteSection = (id) => axios.delete(`${API_URL}/sections/${id}`);
 
+export const getAllLinks = () => axios.get(`${API_URL}/links`);
+
+export const createLink = (link) => axios.post(`${API_URL}/links`, link);
+
+export const updateLink = (id, link) => axios.put(`${API_URL}/links/${id}`, link);
+
+export const deleteLink = (id) => axios.delete(`${API_URL}/links/${id}`);
+
 export const getAllTodos = () => axios.get(`${API_URL}/todos`);
 
 export const createTodo = (todo, file) =>

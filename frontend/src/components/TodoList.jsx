@@ -5,6 +5,7 @@ import TodoItem from "./TodoItem";
 function TodoList({
   sections,
   todos,
+  links,
   selectedSectionId,
   onSelectSection,
   onAddSection,
@@ -104,7 +105,8 @@ function TodoList({
   const handleDeleteSection = async () => {
     const { section } = contextMenu;
     const hasTodos = todos.some((todo) => todo.sectionId === section.id);
-    if (hasTodos) return;
+    const hasLinks = links.some((link) => link.sectionId === section.id);
+    if (hasTodos || hasLinks) return;
     if (!window.confirm(`Delete the empty section "${section.name}"?`)) return;
 
     setContextMenu(null);
@@ -183,18 +185,23 @@ function TodoList({
             type="button"
             role="menuitem"
             className="context-delete"
-            disabled={todos.some((todo) => todo.sectionId === contextMenu.section.id)}
+            disabled={
+              todos.some((todo) => todo.sectionId === contextMenu.section.id)
+              || links.some((link) => link.sectionId === contextMenu.section.id)
+            }
             title={
               todos.some((todo) => todo.sectionId === contextMenu.section.id)
-                ? "Move or delete this section's todos first"
+                || links.some((link) => link.sectionId === contextMenu.section.id)
+                ? "Move or delete this section's todos and links first"
                 : undefined
             }
             onClick={handleDeleteSection}
           >
             Delete
           </button>
-          {todos.some((todo) => todo.sectionId === contextMenu.section.id) && (
-            <p className="context-menu-note">Move or delete its todos first</p>
+          {(todos.some((todo) => todo.sectionId === contextMenu.section.id)
+            || links.some((link) => link.sectionId === contextMenu.section.id)) && (
+            <p className="context-menu-note">Move or delete its todos and links first</p>
           )}
         </div>
       )}

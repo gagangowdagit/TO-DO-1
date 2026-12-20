@@ -6,6 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.gagan.to_do_backend.model.Section;
 import com.gagan.to_do_backend.model.Todo;
+import com.gagan.to_do_backend.model.ImportantLink;
+import com.gagan.to_do_backend.service.ImportantLinkService;
 import com.gagan.to_do_backend.service.LocalAttachmentStorage;
 import com.gagan.to_do_backend.service.TodoService;
 import java.nio.file.Path;
@@ -26,7 +28,11 @@ class TodoServiceTests {
         LocalAttachmentStorage attachmentStorage = new LocalAttachmentStorage(
             temporaryDirectory.resolve("attachments").toString()
         );
-        TodoService service = new TodoService(repository, attachmentStorage);
+        TodoService service = new TodoService(
+            repository,
+            new CsvLinkRepository(temporaryDirectory.resolve("links.csv")),
+            attachmentStorage
+        );
         Section section = repository.findAllSections().get(0);
 
         Todo created = service.createTodo(
@@ -54,6 +60,7 @@ class TodoServiceTests {
         );
         TodoService service = new TodoService(
             repository,
+            new CsvLinkRepository(temporaryDirectory.resolve("section-links.csv")),
             new LocalAttachmentStorage(temporaryDirectory.resolve("section-attachments").toString())
         );
         Section section = repository.findAllSections().get(0);
@@ -80,6 +87,7 @@ class TodoServiceTests {
         );
         TodoService service = new TodoService(
             repository,
+            new CsvLinkRepository(temporaryDirectory.resolve("empty-links.csv")),
             new LocalAttachmentStorage(temporaryDirectory.resolve("empty-attachments").toString())
         );
         Section section = repository.findAllSections().get(0);
@@ -89,5 +97,30 @@ class TodoServiceTests {
         assertFalse(
             repository.findAllSections().stream().anyMatch(candidate -> candidate.getId().equals(section.getId()))
         );
+    }
+
+    @Test
+    void doesNotDeleteASectionThatContainsImportantLinks() {
+        CsvWorkspaceRepository workspace = new CsvWorkspaceRepository(
+            temporaryDirectory.resolve("linked-workspace.csv")
+        );
+        CsvLinkRepository links = new CsvLinkRepository(temporaryDirectory.resolve("linked-links.csv"));
+        TodoService todoService = new TodoService(
+            workspace,
+            links,
+            new LocalAttachmentStorage(temporaryDirectory.resolve("linked-attachments").toString())
+        );
+        Section section = workspace.findAllSections().get(0);
+        new ImportantLinkService(links, workspace).create(new ImportantLink(
+            null, section.getId(), "Keep this link", "https://example.com"
+        ));
+
+        ResponseStatusException exception = assertThrows(
+            ResponseStatusException.class,
+            () -> todoService.deleteSection(section.getId())
+        );
+
+        assertEquals(409, exception.getStatusCode().value());
+        assertEquals(section, workspace.findSectionById(section.getId()).orElseThrow());
     }
 }

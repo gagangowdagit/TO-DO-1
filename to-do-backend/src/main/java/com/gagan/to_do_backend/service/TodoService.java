@@ -4,6 +4,7 @@ import com.gagan.to_do_backend.model.Section;
 import java.util.List;
 import com.gagan.to_do_backend.model.Todo;
 import java.util.Optional;
+import com.gagan.to_do_backend.repository.CsvLinkRepository;
 import com.gagan.to_do_backend.repository.CsvWorkspaceRepository;
 import org.springframework.core.io.Resource;
 import org.springframework.http.HttpStatus;
@@ -17,10 +18,16 @@ public class TodoService {
     private static final List<String> STATUSES = List.of("pending", "in-progress", "on-hold", "completed");
 
     private final CsvWorkspaceRepository repository;
+    private final CsvLinkRepository linkRepository;
     private final LocalAttachmentStorage attachmentStorage;
 
-    public TodoService(CsvWorkspaceRepository repository, LocalAttachmentStorage attachmentStorage) {
+    public TodoService(
+        CsvWorkspaceRepository repository,
+        CsvLinkRepository linkRepository,
+        LocalAttachmentStorage attachmentStorage
+    ) {
         this.repository = repository;
+        this.linkRepository = linkRepository;
         this.attachmentStorage = attachmentStorage;
     }
 
@@ -42,15 +49,19 @@ public class TodoService {
     public void deleteSection(String id) {
         repository.findSectionById(id)
             .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Section not found"));
-        if (repository.findAllTodos().stream().anyMatch(todo -> id.equals(todo.getSectionId()))) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Move or delete this section's todos before deleting it");
+        if (repository.findAllTodos().stream().anyMatch(todo -> id.equals(todo.getSectionId()))
+            || linkRepository.existsBySectionId(id)) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Move or delete this section's todos and links before deleting it"
+            );
         }
         try {
             repository.deleteSection(id);
         } catch (IllegalStateException exception) {
             throw new ResponseStatusException(
                 HttpStatus.CONFLICT,
-                "Move or delete this section's todos before deleting it",
+                "Move or delete this section's todos and links before deleting it",
                 exception
             );
         }
