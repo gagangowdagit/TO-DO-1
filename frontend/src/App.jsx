@@ -7,6 +7,8 @@ import {
   deleteTodo,
   getAllSections,
   getAllTodos,
+  deleteSection,
+  renameSection,
   updateTodo,
 } from "./services/TodoService";
 import "./App.css";
@@ -62,6 +64,48 @@ function App() {
     } catch (requestError) {
       console.error("Failed to add section", requestError);
       setError("Could not add that section. Please check the name and try again.");
+      return false;
+    }
+  };
+
+  const handleRenameSection = async (id, name) => {
+    setError("");
+    try {
+      const response = await renameSection(id, name);
+      setSections((currentSections) =>
+        currentSections.map((section) =>
+          section.id === id ? response.data : section,
+        ),
+      );
+      return true;
+    } catch (requestError) {
+      console.error("Failed to rename section", requestError);
+      setError(
+        requestError.response?.status === 409
+          ? "A section with that name already exists."
+          : "Could not rename the section. Please try again.",
+      );
+      return false;
+    }
+  };
+
+  const handleDeleteSection = async (id) => {
+    setError("");
+    try {
+      await deleteSection(id);
+      const remainingSections = sections.filter((section) => section.id !== id);
+      setSections(remainingSections);
+      if (selectedSectionId === id) {
+        setSelectedSectionId(remainingSections[0]?.id ?? "");
+      }
+      return true;
+    } catch (requestError) {
+      console.error("Failed to delete section", requestError);
+      setError(
+        requestError.response?.status === 409
+          ? "This section still has todos. Move or delete them before deleting the section."
+          : "Could not delete the section. Please try again.",
+      );
       return false;
     }
   };
@@ -168,6 +212,8 @@ function App() {
             selectedSectionId={selectedSectionId}
             onSelectSection={setSelectedSectionId}
             onAddSection={handleAddSection}
+            onRenameSection={handleRenameSection}
+            onDeleteSection={handleDeleteSection}
             onAddTodo={handleAddTodo}
             onDeleteTodo={handleDeleteTodo}
             onUpdateTodo={handleUpdateTodo}

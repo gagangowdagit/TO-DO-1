@@ -61,6 +61,39 @@ public class CsvWorkspaceRepository {
         return section;
     }
 
+    public synchronized Section renameSection(String id, String name) {
+        Section existing = sections.get(id);
+        if (existing == null) {
+            throw new IllegalArgumentException("Section does not exist");
+        }
+
+        Section renamed = new Section(id, name);
+        sections.put(id, renamed);
+        try {
+            persist();
+        } catch (RuntimeException exception) {
+            sections.put(id, existing);
+            throw exception;
+        }
+        return renamed;
+    }
+
+    public synchronized void deleteSection(String id) {
+        if (todos.values().stream().anyMatch(todo -> id.equals(todo.getSectionId()))) {
+            throw new IllegalStateException("Cannot delete a section that contains todos");
+        }
+        Section deletedSection = sections.remove(id);
+        if (deletedSection == null) {
+            return;
+        }
+        try {
+            persist();
+        } catch (RuntimeException exception) {
+            sections.put(id, deletedSection);
+            throw exception;
+        }
+    }
+
     public synchronized List<Todo> findAllTodos() {
         return new ArrayList<>(todos.values());
     }

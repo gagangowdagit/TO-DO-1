@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import TodoForm from "./TodoForm";
 import TodoItem from "./TodoItem";
 
@@ -8,6 +8,8 @@ function TodoList({
   selectedSectionId,
   onSelectSection,
   onAddSection,
+  onRenameSection,
+  onDeleteSection,
   onAddTodo,
   onDeleteTodo,
   onUpdateTodo,
@@ -17,12 +19,37 @@ function TodoList({
   const [sectionName, setSectionName] = useState("");
   const [isAddingSection, setIsAddingSection] = useState(false);
   const [editingTodoId, setEditingTodoId] = useState(null);
+  const [contextMenu, setContextMenu] = useState(null);
+  const [renamingSectionId, setRenamingSectionId] = useState(null);
+  const [renameValue, setRenameValue] = useState("");
+  const [isRenamingSection, setIsRenamingSection] = useState(false);
+  const contextMenuRef = useRef(null);
   const selectedSection = sections.find(
     (section) => section.id === selectedSectionId,
   );
   const sectionTodos = todos.filter(
     (todo) => todo.sectionId === selectedSectionId,
   );
+
+  useEffect(() => {
+    if (!contextMenu) return undefined;
+
+    const closeOnOutsideClick = (event) => {
+      if (!contextMenuRef.current?.contains(event.target)) {
+        setContextMenu(null);
+      }
+    };
+    const closeOnEscape = (event) => {
+      if (event.key === "Escape") setContextMenu(null);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("pointerdown", closeOnOutsideClick);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
+  }, [contextMenu]);
 
   const handleAddSection = async (event) => {
     event.preventDefault();
@@ -44,6 +71,46 @@ function TodoList({
     return saved;
   };
 
+  const openSectionMenu = (event, section) => {
+    event.preventDefault();
+    const rect = event.currentTarget.getBoundingClientRect();
+    setContextMenu({
+      section,
+      x: Math.min(event.clientX || rect.left, window.innerWidth - 200),
+      y: Math.min(event.clientY || rect.bottom, window.innerHeight - 190),
+    });
+  };
+
+  const handleRenameSubmit = async (event) => {
+    event.preventDefault();
+    const name = renameValue.trim();
+    if (!name) return;
+
+    setIsRenamingSection(true);
+    try {
+      const renamed = await onRenameSection(renamingSectionId, name);
+      if (renamed) setRenamingSectionId(null);
+    } finally {
+      setIsRenamingSection(false);
+    }
+  };
+
+  const startRenamingSection = () => {
+    setRenameValue(contextMenu.section.name);
+    setRenamingSectionId(contextMenu.section.id);
+    setContextMenu(null);
+  };
+
+  const handleDeleteSection = async () => {
+    const { section } = contextMenu;
+    const hasTodos = todos.some((todo) => todo.sectionId === section.id);
+    if (hasTodos) return;
+    if (!window.confirm(`Delete the empty section "${section.name}"?`)) return;
+
+    setContextMenu(null);
+    await onDeleteSection(section.id);
+  };
+
   return (
     <div className="workspace-layout">
       <aside className="section-sidebar">
@@ -58,7 +125,11 @@ function TodoList({
                 className={`section-link ${section.id === selectedSectionId ? "active" : ""}`}
                 key={section.id}
                 type="button"
-                onClick={() => onSelectSection(section.id)}
+                onClick={() => {
+                  setContextMenu(null);
+                  onSelectSection(section.id);
+                }}
+                onContextMenu={(event) => openSectionMenu(event, section)}
               >
                 <span>{section.name}</span>
                 <span className="section-count">{count}</span>
@@ -89,6 +160,92 @@ function TodoList({
           </button>
         </form>
       </aside>
+
+      {contextMenu && (
+        <div
+          ref={contextMenuRef}
+          className="section-context-menu"
+          role="menu"
+          aria-label={`${contextMenu.section.name} section actions`}
+          style={{ left: contextMenu.x, top: contextMenu.y }}
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setContextMenu(null);
+          }}
+        >
+          <button
+            type="button"
+            role="menuitem"
+            onClick={startRenamingSection}
+          >
+            Rename
+          </button>
+          <button
+            type="button"
+            role="menuitem"
+            className="context-delete"
+            disabled={todos.some((todo) => todo.sectionId === contextMenu.section.id)}
+            title={
+              todos.some((todo) => todo.sectionId === contextMenu.section.id)
+                ? "Move or delete this section's todos first"
+                : undefined
+            }
+            onClick={handleDeleteSection}
+          >
+            Delete
+          </button>
+          {todos.some((todo) => todo.sectionId === contextMenu.section.id) && (
+            <p className="context-menu-note">Move or delete its todos first</p>
+          )}
+        </div>
+      )}
+
+      {renamingSectionId && (
+        <div className="dialog-backdrop" onMouseDown={(event) => {
+          if (event.target === event.currentTarget && !isRenamingSection) {
+            setRenamingSectionId(null);
+          }
+        }}>
+          <form
+            className="section-rename-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="rename-section-title"
+            onSubmit={handleRenameSubmit}
+          >
+            <p className="eyebrow">SECTION SETTINGS</p>
+            <h2 id="rename-section-title">Rename section</h2>
+            <label className="field" htmlFor="rename-section-input">
+              <span>Section name</span>
+              <input
+                id="rename-section-input"
+                className="input-field"
+                maxLength="80"
+                required
+                autoFocus
+                value={renameValue}
+                onChange={(event) => setRenameValue(event.target.value)}
+              />
+            </label>
+            <div className="form-actions">
+              <button
+                className="primary-button"
+                type="submit"
+                disabled={isRenamingSection}
+              >
+                {isRenamingSection ? "Saving..." : "Save name"}
+              </button>
+              <button
+                className="secondary-button"
+                type="button"
+                disabled={isRenamingSection}
+                onClick={() => setRenamingSectionId(null)}
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       <section className="workspace-content">
         <div className="page-heading">

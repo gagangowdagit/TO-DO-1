@@ -18,6 +18,11 @@ export const getAllSections = () => axios.get(`${API_URL}/sections`);
 export const createSection = (name) =>
   axios.post(`${API_URL}/sections`, { name });
 
+export const renameSection = (id, name) =>
+  axios.put(`${API_URL}/sections/${id}`, { name });
+
+export const deleteSection = (id) => axios.delete(`${API_URL}/sections/${id}`);
+
 export const getAllTodos = () => axios.get(`${API_URL}/todos`);
 
 export const createTodo = (todo, file) =>

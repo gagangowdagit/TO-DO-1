@@ -44,6 +44,16 @@ public class TodoController {
         return todoService.addSection(request.name());
     }
 
+    @PutMapping("/sections/{id}")
+    public Section renameSection(@PathVariable String id, @RequestBody SectionRequest request) {
+        return todoService.renameSection(id, request.name());
+    }
+
+    @DeleteMapping("/sections/{id}")
+    public void deleteSection(@PathVariable String id) {
+        todoService.deleteSection(id);
+    }
+
     @GetMapping("/todos")
     public List<Todo> getAllTodos() {
         return todoService.getAllTodos();

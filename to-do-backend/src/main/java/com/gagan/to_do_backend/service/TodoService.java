@@ -29,16 +29,45 @@ public class TodoService {
     }
 
     public Section addSection(String name) {
+        return repository.saveSection(validateSectionName(name, null));
+    }
+
+    public Section renameSection(String id, String name) {
+        repository.findSectionById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Section not found"));
+        String normalizedName = validateSectionName(name, id);
+        return repository.renameSection(id, normalizedName);
+    }
+
+    public void deleteSection(String id) {
+        repository.findSectionById(id)
+            .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Section not found"));
+        if (repository.findAllTodos().stream().anyMatch(todo -> id.equals(todo.getSectionId()))) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Move or delete this section's todos before deleting it");
+        }
+        try {
+            repository.deleteSection(id);
+        } catch (IllegalStateException exception) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT,
+                "Move or delete this section's todos before deleting it",
+                exception
+            );
+        }
+    }
+
+    private String validateSectionName(String name, String sectionId) {
         if (name == null || name.isBlank() || name.trim().length() > 80) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Section name must be between 1 and 80 characters");
         }
         String normalizedName = name.trim();
         boolean duplicate = repository.findAllSections().stream()
-            .anyMatch(section -> section.getName().equalsIgnoreCase(normalizedName));
+            .anyMatch(section -> !section.getId().equals(sectionId)
+                && section.getName().equalsIgnoreCase(normalizedName));
         if (duplicate) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "A section with that name already exists");
         }
-        return repository.saveSection(normalizedName);
+        return normalizedName;
     }
 
     public List<Todo> getAllTodos() {

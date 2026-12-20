@@ -12,7 +12,7 @@ The app has two main views: **ToDo** and **Analytics**. The ToDo workspace group
 
 ## ✨ Features
 
-* 🗂️ Create and switch between todo sections
+* 🗂️ Create, switch between, rename, and delete empty todo sections (right-click a section)
 * ✅ Add, edit, and delete todos with a subject, description, status, and section
 * 📎 Attach and download local files
 * 📊 Review overall and per-section counts for Pending, In progress, Hold, and Completed in Analytics
@@ -104,6 +104,8 @@ Todo-App/
 | ------ | ----------------- | ----------------- |
 | GET    | `/api/sections`   | Fetch sections    |
 | POST   | `/api/sections`   | Add a section     |
+| PUT    | `/api/sections/{id}` | Rename a section |
+| DELETE | `/api/sections/{id}` | Delete an empty section |
 | GET    | `/api/todos`      | Fetch all todos   |
 | POST   | `/api/todos`      | Create a todo (multipart form) |
 | PUT    | `/api/todos/{id}` | Update a todo     |
@@ -136,11 +138,15 @@ Todo-App/
 git clone https://github.com/gagangowdagit/TO-DO-1.git
 ```
 
+### One-click startup on Windows
+
+After the one-time setup (`npm install` in `frontend`), double-click `Start-Daybook.bat` in the project root. It starts any missing services, waits for the backend API and frontend to become ready, then opens the app in your browser. The backend starts in `to-do-backend`, so it continues using the same CSV and attachment folders. The launcher does not modify or clear saved data.
+
 ### Backend
 
 ```bash
 cd to-do-backend
-./mvnw spring-boot:run
+.\mvnw.cmd spring-boot:run
 ```
 
 ### Frontend
